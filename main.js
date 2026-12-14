@@ -9,8 +9,8 @@
     gifts: { w: 1100, h: 439 },
     head_girl: { w: 413, h: 700 },
     head_boy: { w: 469, h: 644 },
-    body_girl: { w: 550, h: 1100, neckX: 0.5145, neckY: 0.0036 },
-    body_boy: { w: 544, h: 1100, neckX: 0.4945, neckY: 0.0036 },
+    body_girl: { w: 550, h: 1100, neckX: 0.5145, neckY: 0.0036, neckH: 0.0755 },
+    body_boy: { w: 544, h: 1100, neckX: 0.4945, neckY: 0.0036, neckH: 0.0600 },
     ornament: [null, { w: 209, h: 300 }, { w: 213, h: 300 }, { w: 213, h: 300 }, { w: 212, h: 300 },
       { w: 273, h: 300 }, { w: 284, h: 300 }, { w: 192, h: 300 }, { w: 233, h: 300 }],
   };
@@ -35,18 +35,23 @@
       W: 1600, H: 900,
       title: { cx: 1190, top: 34, w: 720, size: 84 },
       tree: { cx: 640, bottom: 865, h: 740, ornamentW: 0.077, giftsW: 0.70 },
-      girl: { left: 915, bottom: 880, bodyH: 320, headW: 149, overlap: 8 },
-      boy: { left: 915 + 160 - 24, bottom: 880, bodyH: 360, headW: 129, overlap: 8 },
+      girl: { left: 915, bottom: 880, bodyH: 320, headW: 149 },
+      boy: { left: 915 + 160 - 24, bottom: 880, bodyH: 360, headW: 129 },
     },
     // Portrait: characters stand beside the tree on the right and may overlap it.
     portrait: {
       W: 900, H: 1700,
       title: { cx: 450, top: 120, w: 860, size: 92 },
       tree: { cx: 420, bottom: 1560, h: 1000, ornamentW: 0.077, giftsW: 0.70 },
-      girl: { left: 492, bottom: 1620, bodyH: 400, headW: 186, overlap: 10 },
-      boy: { left: 662, bottom: 1620, bodyH: 450, headW: 161, overlap: 10 },
+      girl: { left: 492, bottom: 1620, bodyH: 400, headW: 186 },
+      boy: { left: 662, bottom: 1620, bodyH: 450, headW: 161 },
     },
   };
+
+  // Cache-busting: GitHub Pages serves every file with max-age=600, so asset URLs carry the version
+  // given to main.js (index.html loads it as main.js?v=...).
+  const V = new URL(document.currentScript.src).searchParams.get("v") || "";
+  const asset = (name) => `assets/${name}` + (V ? `?v=${V}` : "");
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const px = (el, props) => { for (const k in props) el.style[k] = props[k] + "px"; };
@@ -60,7 +65,7 @@
   // Build ornaments and sparkles once; their positions are set in layout().
   const ornamentEls = ORNAMENTS.map((o, i) => {
     const img = new Image();
-    img.src = `assets/ornament_${o.id}.webp`;
+    img.src = asset(`ornament_${o.id}.webp`);
     img.alt = "";
     img.className = "ornament";
     img.style.setProperty("--dur", (1.0 + (i % 4) * 0.18).toFixed(2) + "s");
@@ -83,11 +88,14 @@
     const bodyW = cfg.bodyH * body.w / body.h;
     const headH = cfg.headW * head.h / head.w;
     const neckX = body.neckX * bodyW;
-    const neckTop = headH - cfg.overlap;          // distance from wrapper top to the body's top edge
+    // The sticker is cut at the jawline, so the chin goes down to the collar: the head overlaps the
+    // whole cartoon neck stub (neckH) plus the sticker's white outline (~0.6% of the body height).
+    const overlap = (body.neckY + body.neckH + 0.006) * cfg.bodyH;
+    const neckTop = headH - overlap;              // distance from wrapper top to the body's top edge
     const wrapH = cfg.bodyH + neckTop;
     px(el, { left: cfg.left, top: cfg.bottom - wrapH, width: bodyW, height: wrapH });
     const headEl = $(".head", el);
-    px(headEl, { left: neckX - cfg.headW / 2, top: body.neckY * cfg.bodyH, width: cfg.headW, height: headH });
+    px(headEl, { left: neckX - cfg.headW / 2, top: 0, width: cfg.headW, height: headH });
     headEl.style.setProperty("--dur", anim.dur);
     headEl.style.setProperty("--delay", anim.delay);
     headEl.style.setProperty("--amp", anim.amp);
@@ -145,7 +153,7 @@
   }
 
   // ---------- Falling snow on two canvases (behind and in front of the scene) ----------
-  const flakeImgs = [1, 2, 3, 4].map((i) => { const im = new Image(); im.src = `assets/snow_${i}.webp`; return im; });
+  const flakeImgs = [1, 2, 3, 4].map((i) => { const im = new Image(); im.src = asset(`snow_${i}.webp`); return im; });
 
   function makeLayer(canvas, opts) {
     const ctx = canvas.getContext("2d");
