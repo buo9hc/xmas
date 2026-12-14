@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Merry Christmas</title>
+  <meta name="description" content="Merry Christmas!">
+  <meta property="og:title" content="Merry Christmas">
+  <meta property="og:description" content="Merry Christmas!">
+  <meta name="theme-color" content="#162925">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow-back" class="snow" aria-hidden="true"></canvas>
+
+  <main id="stage" class="stage" aria-label="Christmas card">
+    <header class="greeting">
+      <h1>Merry Christmas</h1>
+    </header>
+
+    <div class="tree-wrap" id="tree">
+      <div class="rays" aria-hidden="true"></div>
+      <img class="star" src="assets/star.webp" alt="" aria-hidden="true">
+      <div class="sparkles" aria-hidden="true"></div>
+      <img class="tree" src="assets/tree.webp" alt="Snowy Christmas tree">
+      <div class="ornaments" aria-hidden="true"></div>
+      <img class="gifts" src="assets/gifts.webp" alt="Gifts under the tree">
+    </div>
+
+    <div class="person girl" id="girl">
+      <img class="body" src="assets/body_girl.webp" alt="">
+      <img class="head" src="assets/head_girl.webp" alt="Girl wearing bunny ears">
+    </div>
+    <div class="person boy" id="boy">
+      <img class="body" src="assets/body_boy.webp" alt="">
+      <img class="head" src="assets/head_boy.webp" alt="Boy wearing glasses">
+    </div>
+  </main>
+
+  <canvas id="snow-front" class="snow front" aria-hidden="true"></canvas>
+  <script src="main.js"></script>
+</body>
+</html>

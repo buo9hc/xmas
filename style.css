@@ -1,0 +1,135 @@
+:root {
+  --bg: #162925;
+  --cream: #faf8f3;
+  --gold: #f6d365;
+  --gold-soft: #fff4c2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: system-ui, sans-serif;
+}
+
+/* Snow layers: back layer sits behind the scene, front layer in front of it. */
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.snow.front { z-index: 5; }
+
+/* The stage is laid out in fixed design units (see LAYOUTS in main.js) and scaled to fit. */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  z-index: 1;
+}
+.stage > *, .tree-wrap > * { position: absolute; }
+.stage img { display: block; user-select: none; -webkit-user-drag: none; }
+
+/* ---------- Greeting ---------- */
+.greeting { text-align: center; z-index: 3; }
+.greeting h1 {
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--cream);
+  text-shadow: 0 4px 0 #0d1a17;
+}
+.greeting h1::first-letter { color: var(--gold); }
+
+/* ---------- Tree, star, sparkles ---------- */
+.tree-wrap { z-index: 1; }
+.tree { left: 0; top: 0; width: 100%; height: auto; }
+
+.star {
+  z-index: 2;
+  transform-origin: 50% 55%;
+  animation: star-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1) drop-shadow(0 0 0 rgba(255, 228, 130, 0)); }
+  50%      { transform: scale(1.08) rotate(-3deg); filter: brightness(1.18) drop-shadow(0 0 18px rgba(255, 228, 130, 0.75)); }
+}
+
+/* Flat light rays behind the star, slowly rotating and pulsing. */
+.rays {
+  z-index: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 244, 194, 0.28) 0deg 7deg, transparent 7deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+          mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: rays-spin 14s linear infinite, rays-pulse 2.4s ease-in-out infinite;
+}
+@keyframes rays-spin { to { rotate: 360deg; } }
+@keyframes rays-pulse {
+  0%, 100% { opacity: 0.45; scale: 0.9; }
+  50%      { opacity: 1;    scale: 1.08; }
+}
+
+.sparkles { z-index: 3; pointer-events: none; }
+.sparkle {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: var(--gold-soft);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  transform: scale(0);
+  animation: sparkle 1.8s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes sparkle {
+  0%, 60%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  30%           { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+
+/* ---------- Ornaments: swing from the top of their string ---------- */
+.ornaments { inset: 0; z-index: 2; pointer-events: none; }
+.ornament {
+  position: absolute;
+  height: auto;
+  transform-origin: 50% 0;
+  animation: swing var(--dur) ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+@keyframes swing {
+  from { transform: rotate(calc(var(--amp) * -1)); }
+  to   { transform: rotate(var(--amp)); }
+}
+
+.gifts { z-index: 3; }
+
+/* ---------- Characters: photo-sticker heads sway on the neck ---------- */
+.person { z-index: 2; }
+.person .body { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.person .head {
+  position: absolute;
+  z-index: 1;
+  transform-origin: 50% 94%;
+  animation: head-sway var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes head-sway {
+  0%, 100% { transform: rotate(calc(var(--amp) * -1)) translateY(0); }
+  25%      { transform: rotate(0deg) translateY(-2.5%); }
+  50%      { transform: rotate(var(--amp)) translateY(0); }
+  75%      { transform: rotate(0deg) translateY(-2.5%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star, .rays, .sparkle, .ornament, .person .head { animation-duration: 6s; }
+  .ornament { --amp: 2deg !important; }
+  .person .head { --amp: 2deg !important; }
+}
