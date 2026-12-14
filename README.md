@@ -1,8 +1,9 @@
 # xmas
 
-An animated Christmas card for the web. It opens as a wrapped present; tapping it unwraps the
-present into a snowy scene with a twinkling star, swinging ornaments and two cartoon characters
-whose photo-sticker heads sway.
+An animated Christmas card for the web. It opens as a wrapped present, with music and a gift tag
+swinging to the beat; tapping it unwraps the present, with a chime, into a snowy scene with a
+twinkling star, swinging ornaments, a looping song and two cartoon characters whose
+photo-sticker heads sway.
 
 Live demo: https://buo9hc.github.io/xmas/
 
@@ -84,9 +85,41 @@ window.CARD_CONFIG = {
 
 The four bodies are in `assets/bodies/`. The first person stands on the left.
 
-### 4. Preview it
+### 4. Change the music (optional)
 
-Open `index.html` in a browser, or serve the folder so it behaves exactly like the live site:
+Three sounds are set in the `music` part of `config.js`:
+
+| Setting | Plays |
+| --- | --- |
+| `waiting` | in a loop while the present is still wrapped |
+| `transition` | once, while the present unwraps |
+| `main` | from the end of the transition sound, in a loop |
+
+`waitingBeats` lists the beat times of the waiting music so the gift tag swings in time with it.
+If you change the waiting music, regenerate the list and paste it into `config.js`:
+
+```sh
+pip install librosa
+python tools/detect_beats.py assets/audio/waiting.mp3
+```
+
+Give the three files the same peak level, or one will sound much quieter than the others. This
+is how the included files were made (cut, then raised or lowered so each peaks at about -1 dBFS):
+
+```sh
+ffmpeg -i chimes.mp3 -t 3 -af "volume=16.9dB,afade=t=out:st=2.5:d=0.5" -b:a 128k assets/audio/chime.mp3
+ffmpeg -i song.mp3 -af volumedetect -f null -    # shows max_volume; raise by (-1 - max_volume) dB
+```
+
+Browsers do not let a page play sound before the visitor interacts with it. Where the waiting
+music cannot start by itself, the sound button in the top-right corner starts it; tapping the
+present also turns sound on, so the chime and the song still play. The same button mutes and
+unmutes the card at any time.
+
+### 5. Preview it
+
+Serve the folder and open it in a browser (sound needs this; opening `index.html` directly
+shows the card without music):
 
 ```sh
 python3 -m http.server 8000           # then open http://localhost:8000
@@ -94,7 +127,7 @@ python3 -m http.server 8000           # then open http://localhost:8000
 
 Check both a wide window and a phone-sized one: the card has a landscape and a portrait layout.
 
-### 5. Publish with GitHub Pages
+### 6. Publish with GitHub Pages
 
 1. Run `./bump-version.sh` (see below), then commit and push.
 2. In your repository: **Settings** → **Pages** → **Build and deployment** → **Deploy from a
@@ -123,18 +156,22 @@ config.js             your settings: texts, stickers, bodies
 style.css             layout and animations
 main.js               the scene: layout, ornaments, sticker placement, falling snow
 intro.js              the wrapped-present opening and the unwrap burst
+audio.js              music: waiting loop, transition sound, main loop, sound button, beat sync
 bump-version.sh       stamps a new cache-busting version into index.html
 assets/heads/         sticker heads (replace these)
 assets/bodies/        the four cartoon bodies
+assets/audio/         waiting.mp3, chime.mp3, main.mp3
 assets/               tree, star, ornaments, gifts, bow, snowflakes
 tools/make_sticker.py photo → sticker, and the config values
+tools/detect_beats.py music file → beat times for the gift tag
 ```
 
 ## Accessibility
 
 The present opens with a tap, a click, or Enter or Space on the keyboard. With
 "reduce motion" turned on in the system settings, the card fades instead of bursting, and the
-animations slow down.
+animations slow down. The sound button is a labelled toggle ("Turn sound on" / "Turn sound off") that
+works with the keyboard; music pauses while the tab is hidden.
 
 ## Credits
 
@@ -142,3 +179,14 @@ The illustrations were generated with OpenAI image models through Codex and then
 style, palette, transparency). The heading font is [Pacifico](https://fonts.google.com/specimen/Pacifico)
 from Google Fonts (SIL Open Font License). The demo stickers show the authors; please replace
 them with your own.
+
+Music:
+
+- Waiting loop: "Jingle Bells", from the YouTube Audio Library.
+- Transition: the first 3 seconds of "Wind Chimes", from the YouTube Audio Library.
+- Main loop: "Jingle Bells" by Kevin MacLeod (incompetech.com).
+
+The audio files carry no licence information. Before publishing, check the licence and any
+required attribution for each track: the YouTube Audio Library shows them next to every track,
+and Kevin MacLeod's licence terms are on incompetech.com. Add the attribution text they ask for
+to this section and, if required, to the page.

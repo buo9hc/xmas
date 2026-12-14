@@ -20,9 +20,31 @@
 
   let opened = false;
 
+  // Gift tag: swings on the beats of the waiting music while it plays (see audio.js);
+  // otherwise a CSS swing at the same tempo (one side per beat).
+  const swing = intro.querySelector(".tag-swing");
+  const audio = window.CardAudio;
+  const TAG_AMPLITUDE = 8;                         // degrees each side
+  if (audio) swing.style.setProperty("--swing-period", (2 * audio.beatInterval).toFixed(3) + "s");
+  function syncTag() {
+    if (opened) return;
+    const pos = audio && audio.beatPosition();
+    if (pos === null || pos === undefined) {
+      swing.classList.remove("synced");
+    } else {
+      swing.classList.add("synced");
+      swing.style.rotate = (TAG_AMPLITUDE * Math.cos(Math.PI * pos)).toFixed(2) + "deg";
+    }
+    requestAnimationFrame(syncTag);
+  }
+  if (!reducedMotion) requestAnimationFrame(syncTag);
+
   function open() {
     if (opened) return;
     opened = true;
+    swing.classList.remove("synced");
+    swing.style.rotate = "";
+    if (audio) audio.onOpen();
     intro.classList.add("opening");
     document.body.classList.remove("intro-active");
 

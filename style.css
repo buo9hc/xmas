@@ -214,28 +214,39 @@ html, body {
   50%      { scale: 1.04; }
 }
 
-/* Gift tag hanging from the bow knot. */
+/* Gift tag hanging from the bow knot.
+   .tag-swing  swings around the knot (CSS fallback, or beat-synced by intro.js)
+   .tag-arm    tilts the string down to the right
+   .string     runs from the knot to the tag's hole; drawn over the tag so it threads the hole
+   .tag        is shifted so its hole sits exactly on the end of the string, at any size */
 .tag-swing {
+  --string: calc(var(--bw) * 0.42);
   position: absolute;
-  left: calc(var(--bw) * 0.06);
-  top: calc(var(--bw) * 0.08);
+  left: calc(var(--bw) * 0.04);
+  top: calc(var(--bw) * 0.06);
   transform-origin: 0 0;
-  animation: tag-swing 3s ease-in-out infinite;
+  animation: tag-swing var(--swing-period, 1.2s) ease-in-out infinite;
 }
-.tag-swing .string {
+/* While the waiting music plays, intro.js sets the angle on every frame to follow the beats. */
+.tag-swing.synced { animation: none; }
+.tag-arm { position: absolute; left: 0; top: 0; transform-origin: 0 0; rotate: -32deg; }
+.tag-arm .string {
+  position: absolute;
+  left: -1.5px;
+  top: 0;
+  width: 3px;
+  height: var(--string);
+  border-radius: 2px;
+  background: #e2b33c;          /* gold twine: visible on both the cream bow and the red paper */
+  z-index: 1;
+}
+.tag-arm .tag {
+  --hole-x: 0.75em;
   position: absolute;
   left: 0;
-  top: 0;
-  width: 2px;
-  height: calc(var(--bw) * 0.34);
-  background: var(--ribbon);
-  transform-origin: 0 0;
-  rotate: -18deg;
-}
-.tag-swing .tag {
-  position: absolute;
-  left: calc(var(--bw) * 0.1);
-  top: calc(var(--bw) * 0.3);
+  top: var(--string);
+  transform-origin: var(--hole-x) 50%;
+  transform: translate(calc(var(--hole-x) * -1), -50%) rotate(26deg);
   white-space: nowrap;
   padding: 0.35em 0.9em 0.45em 1.5em;
   font-family: "Pacifico", cursive;
@@ -243,14 +254,13 @@ html, body {
   line-height: 1.2;
   color: var(--paper-ink);
   background:
-    radial-gradient(circle at 0.75em 50%, var(--paper) 0 0.2em, transparent 0.21em),
+    radial-gradient(circle at var(--hole-x) 50%, var(--paper) 0 0.2em, transparent 0.21em),
     var(--ribbon);
   clip-path: polygon(0.55em 0, 100% 0, 100% 100%, 0.55em 100%, 0 50%);
-  rotate: -6deg;
 }
 @keyframes tag-swing {
-  0%, 100% { rotate: -4deg; }
-  50%      { rotate: 5deg; }
+  0%, 100% { rotate: -8deg; }
+  50%      { rotate: 8deg; }
 }
 
 /* ---------- Unwrapping ---------- */
@@ -286,4 +296,37 @@ html, body {
   .intro.opening { transition: opacity 0.4s; opacity: 0; }
   .intro.opening * { transition: none !important; animation: none !important; transform: none !important; }
   .scene { transition: none; }
+}
+
+/* ---------- Sound button (top right, above everything) ---------- */
+.sound {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 20;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f3eee4;
+  color: #162925;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sound svg { width: 24px; height: 24px; }
+.sound .waves { display: none; }
+.sound .cross { display: block; }
+.sound.on .waves { display: block; }
+.sound.on .cross { display: none; }
+.sound:focus-visible { outline: 3px solid #f6d365; outline-offset: 3px; }
+/* Gentle nudge while sound is off and the present is still wrapped. */
+.intro-active .sound:not(.on) { animation: sound-nudge 1.6s ease-in-out infinite; }
+@keyframes sound-nudge {
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-active .sound:not(.on) { animation: none; }
 }
