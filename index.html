@@ -11,9 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261214182002">
+  <link rel="stylesheet" href="style.css?v=20261214183030">
 </head>
-<body>
+<body class="intro-active">
+  <div id="scene" class="scene">
   <canvas id="snow-back" class="snow" aria-hidden="true"></canvas>
 
   <main id="stage" class="stage" aria-label="Christmas card">
@@ -23,24 +24,38 @@
 
     <div class="tree-wrap" id="tree">
       <div class="rays" aria-hidden="true"></div>
-      <img class="star" src="assets/star.webp?v=20261214182002" alt="" aria-hidden="true">
+      <img class="star" src="assets/star.webp?v=20261214183030" alt="" aria-hidden="true">
       <div class="sparkles" aria-hidden="true"></div>
-      <img class="tree" src="assets/tree.webp?v=20261214182002" alt="Snowy Christmas tree">
+      <img class="tree" src="assets/tree.webp?v=20261214183030" alt="Snowy Christmas tree">
       <div class="ornaments" aria-hidden="true"></div>
-      <img class="gifts" src="assets/gifts.webp?v=20261214182002" alt="Gifts under the tree">
+      <img class="gifts" src="assets/gifts.webp?v=20261214183030" alt="Gifts under the tree">
     </div>
 
     <div class="person girl" id="girl">
-      <img class="body" src="assets/body_girl.webp?v=20261214182002" alt="">
-      <img class="head" src="assets/head_girl.webp?v=20261214182002" alt="Girl wearing bunny ears">
+      <img class="body" src="assets/body_girl.webp?v=20261214183030" alt="">
+      <img class="head" src="assets/head_girl.webp?v=20261214183030" alt="Girl wearing bunny ears">
     </div>
     <div class="person boy" id="boy">
-      <img class="body" src="assets/body_boy.webp?v=20261214182002" alt="">
-      <img class="head" src="assets/head_boy.webp?v=20261214182002" alt="Boy wearing glasses">
+      <img class="body" src="assets/body_boy.webp?v=20261214183030" alt="">
+      <img class="head" src="assets/head_boy.webp?v=20261214183030" alt="Boy wearing glasses">
     </div>
   </main>
 
   <canvas id="snow-front" class="snow front" aria-hidden="true"></canvas>
-  <script src="main.js?v=20261214182002"></script>
+  </div>
+
+  <!-- Intro: the whole screen is a wrapped present; tapping unwraps it. -->
+  <div id="intro" class="intro" role="button" tabindex="0" aria-label="Open the present">
+    <div class="flap tl"></div><div class="flap tr"></div>
+    <div class="flap bl"></div><div class="flap br"></div>
+    <div class="ribbon v"></div><div class="ribbon h"></div>
+    <div class="knot">
+      <img class="bow" src="assets/bow.webp?v=20261214183030" alt="">
+      <div class="tag-swing"><span class="string"></span><span class="tag">Tap to open</span></div>
+    </div>
+  </div>
+  <canvas id="burst" class="burst" aria-hidden="true"></canvas>
+  <script src="main.js?v=20261214183030"></script>
+  <script src="intro.js?v=20261214183030"></script>
 </body>
 </html>

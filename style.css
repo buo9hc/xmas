@@ -133,3 +133,157 @@ html, body {
   .ornament { --amp: 2deg !important; }
   .person .head { --amp: 2deg !important; }
 }
+
+/* =====================================================================
+   Intro: the screen is a wrapped present. Tap to unwrap.
+   ===================================================================== */
+.scene {
+  position: fixed;
+  inset: 0;
+  transform-origin: 50% 40%;
+  transition: transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.intro-active .scene { transform: scale(1.06); }
+
+.greeting { transition: opacity 0.8s ease 0.7s, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s; }
+.intro-active .greeting { opacity: 0; translate: 0 18px; }
+
+.intro {
+  --paper: #cf2d13;
+  --paper-ink: #b3240f;
+  --ribbon: #f3eee4;
+  --ribbon-shade: #d9cfbe;
+  --cy: 38%;                               /* where the ribbons cross */
+  --rw: clamp(40px, 8vmin, 84px);          /* ribbon width */
+  --bw: clamp(220px, 58vmin, 440px);       /* bow width */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.intro:focus-visible .tag { outline: 3px solid var(--ribbon); outline-offset: 4px; }
+
+/* Four flaps of wrapping paper, split along the ribbons; the pattern stays continuous across them. */
+.flap {
+  position: absolute;
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cg stroke='%23b3240f' stroke-width='3.2' stroke-linecap='round' fill='none'%3E%3Cpath d='M28 15v26M16.7 21.5l22.6 13M16.7 34.5l22.6-13'/%3E%3Cpath d='M84 71v26M72.7 77.5l22.6 13M72.7 90.5l22.6-13'/%3E%3C/g%3E%3Cg fill='%23b3240f'%3E%3Ccircle cx='84' cy='28' r='3.5'/%3E%3Ccircle cx='28' cy='84' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 112px 112px;
+  transition: transform 1s cubic-bezier(0.5, 0, 0.75, 0), opacity 1s ease-in;
+}
+.flap.tl { left: 0; top: 0; width: 50%; height: var(--cy); background-position: 0 0; }
+.flap.tr { left: 50%; top: 0; width: 50%; height: var(--cy); background-position: -50vw 0; }
+.flap.bl { left: 0; top: var(--cy); width: 50%; height: calc(100% - var(--cy)); background-position: 0 calc(var(--cy) * -1); }
+.flap.br { left: 50%; top: var(--cy); width: 50%; height: calc(100% - var(--cy)); background-position: -50vw calc(var(--cy) * -1); }
+/* background-position % would scale with the box; use the viewport height for the vertical offset */
+.flap.bl, .flap.br { background-position-y: calc(-38vh); }
+
+/* Flat satin ribbons: hard-edged shade stripes, no gradients. */
+.ribbon { position: absolute; transition: transform 0.55s cubic-bezier(0.6, 0, 0.9, 0.4); }
+.ribbon.v {
+  left: calc(50% - var(--rw) / 2); top: 0; width: var(--rw); height: 100%;
+  background: linear-gradient(90deg, var(--ribbon-shade) 0 14%, var(--ribbon) 14% 86%, var(--ribbon-shade) 86%);
+}
+.ribbon.h {
+  left: 0; top: calc(var(--cy) - var(--rw) / 2); width: 100%; height: var(--rw);
+  background: linear-gradient(180deg, var(--ribbon-shade) 0 14%, var(--ribbon) 14% 86%, var(--ribbon-shade) 86%);
+}
+
+.knot {
+  position: absolute;
+  left: 50%;
+  top: var(--cy);
+  width: 0;
+  height: 0;
+}
+.bow {
+  position: absolute;
+  width: var(--bw);
+  left: calc(var(--bw) / -2);
+  top: calc(var(--bw) * -0.31);
+  transform-origin: 50% 45%;
+  animation: bow-breathe 2.6s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@keyframes bow-breathe {
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.04; }
+}
+
+/* Gift tag hanging from the bow knot. */
+.tag-swing {
+  position: absolute;
+  left: calc(var(--bw) * 0.06);
+  top: calc(var(--bw) * 0.08);
+  transform-origin: 0 0;
+  animation: tag-swing 3s ease-in-out infinite;
+}
+.tag-swing .string {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: calc(var(--bw) * 0.34);
+  background: var(--ribbon);
+  transform-origin: 0 0;
+  rotate: -18deg;
+}
+.tag-swing .tag {
+  position: absolute;
+  left: calc(var(--bw) * 0.1);
+  top: calc(var(--bw) * 0.3);
+  white-space: nowrap;
+  padding: 0.35em 0.9em 0.45em 1.5em;
+  font-family: "Pacifico", cursive;
+  font-size: clamp(18px, 4.6vmin, 32px);
+  line-height: 1.2;
+  color: var(--paper-ink);
+  background:
+    radial-gradient(circle at 0.75em 50%, var(--paper) 0 0.2em, transparent 0.21em),
+    var(--ribbon);
+  clip-path: polygon(0.55em 0, 100% 0, 100% 100%, 0.55em 100%, 0 50%);
+  rotate: -6deg;
+}
+@keyframes tag-swing {
+  0%, 100% { rotate: -4deg; }
+  50%      { rotate: 5deg; }
+}
+
+/* ---------- Unwrapping ---------- */
+.intro.opening { pointer-events: none; }
+.intro.opening .bow { animation: bow-pop 0.7s cubic-bezier(0.3, 0, 0.6, 1) forwards; }
+@keyframes bow-pop {
+  0%   { scale: 1; translate: 0 0; rotate: 0deg; opacity: 1; }
+  18%  { scale: 0.9; translate: 0 2%; rotate: 0deg; opacity: 1; }
+  100% { scale: 1.5; translate: 0 -70vh; rotate: -14deg; opacity: 0; }
+}
+.intro.opening .tag-swing { animation: tag-drop 0.6s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+@keyframes tag-drop { to { translate: 6vw 70vh; rotate: 40deg; opacity: 0; } }
+.intro.opening .ribbon.v { transform: translateY(105%); transition-delay: 0.12s; }
+.intro.opening .ribbon.h { transform: translateX(105%); transition-delay: 0.12s; }
+.intro.opening .flap { transition-delay: 0.3s; }
+.intro.opening .flap.tl { transform: translate(-75%, -80%) rotate(-14deg); }
+.intro.opening .flap.tr { transform: translate(75%, -80%) rotate(14deg); }
+.intro.opening .flap.bl { transform: translate(-80%, 70%) rotate(10deg); }
+.intro.opening .flap.br { transform: translate(80%, 70%) rotate(-10deg); }
+.intro.gone { display: none; }
+
+.burst {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bow, .tag-swing { animation: none; }
+  .intro.opening { transition: opacity 0.4s; opacity: 0; }
+  .intro.opening * { transition: none !important; animation: none !important; transform: none !important; }
+  .scene { transition: none; }
+}
