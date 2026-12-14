@@ -7,13 +7,25 @@
     tree: { w: 1095, h: 1348 },
     star: { w: 395, h: 400 },
     gifts: { w: 1100, h: 439 },
-    head_girl: { w: 413, h: 700 },
-    head_boy: { w: 469, h: 644 },
-    body_girl: { w: 550, h: 1100, neckX: 0.5145, neckY: 0.0036, neckH: 0.0755 },
-    body_boy: { w: 544, h: 1100, neckX: 0.4945, neckY: 0.0036, neckH: 0.0600 },
     ornament: [null, { w: 209, h: 300 }, { w: 213, h: 300 }, { w: 213, h: 300 }, { w: 212, h: 300 },
       { w: 273, h: 300 }, { w: 284, h: 300 }, { w: 192, h: 300 }, { w: 233, h: 300 }],
   };
+
+  // Cartoon bodies (assets/bodies/<name>.webp). neckX/neckY: centre and top of the neck stub, neckH:
+  // length of the bare neck down to the collar, all as fractions of the image; measured from the images.
+  // heightScale: girls are drawn a little shorter than boys.
+  const BODIES = {
+    "girl-1": { w: 550, h: 1100, neckX: 0.5145, neckY: 0.0036, neckH: 0.0727, heightScale: 0.89 },
+    "girl-2": { w: 523, h: 1100, neckX: 0.5163, neckY: 0.0036, neckH: 0.0491, heightScale: 0.89 },
+    "boy-1": { w: 544, h: 1100, neckX: 0.4945, neckY: 0.0036, neckH: 0.0600, heightScale: 1 },
+    "boy-2": { w: 526, h: 1100, neckX: 0.5057, neckY: 0.0036, neckH: 0.0618, heightScale: 1 },
+  };
+
+  // A face is drawn this wide relative to its body image (before the person's headScale).
+  const FACE_TO_BODY = 0.51;
+
+  // Head sway of each character (left, right): different speeds so they never move in sync.
+  const SWAY = [{ dur: "2.6s", delay: "0s", amp: "6deg" }, { dur: "3.1s", delay: "-1.2s", amp: "5deg" }];
 
   // Ornament hang points on the tree (fractions of the tree image), chosen to sit inside the
   // silhouette and away from the tree's own three bows. id = ornament_<id>.webp
@@ -35,16 +47,15 @@
       W: 1600, H: 900,
       title: { cx: 1190, top: 34, w: 720, size: 84 },
       tree: { cx: 640, bottom: 865, h: 740, ornamentW: 0.077, giftsW: 0.70 },
-      girl: { left: 915, bottom: 880, bodyH: 320, headW: 149 },
-      boy: { left: 915 + 160 - 24, bottom: 880, bodyH: 360, headW: 129 },
+      // People stand side by side from `left`; `height` is a full-size body; `gap` is their overlap.
+      people: { left: 915, bottom: 880, height: 360, gap: 24 },
     },
     // Portrait: characters stand beside the tree on the right and may overlap it.
     portrait: {
       W: 900, H: 1700,
       title: { cx: 450, top: 120, w: 860, size: 92 },
       tree: { cx: 420, bottom: 1560, h: 1000, ornamentW: 0.077, giftsW: 0.70 },
-      girl: { left: 492, bottom: 1620, bodyH: 400, headW: 186 },
-      boy: { left: 662, bottom: 1620, bodyH: 450, headW: 161 },
+      people: { left: 492, bottom: 1620, height: 450, gap: 30 },
     },
   };
 
@@ -61,6 +72,32 @@
   const treeWrap = $("#tree");
   const ornamentLayer = $(".ornaments", treeWrap);
   const sparkleLayer = $(".sparkles", treeWrap);
+
+  // Settings from config.js (with safe defaults if a value is missing).
+  const CFG = window.CARD_CONFIG || {};
+  if (CFG.title) {
+    $(".greeting h1").textContent = CFG.title;
+    document.title = CFG.title;
+  }
+
+  // Build the two characters: a cartoon body plus a photo-sticker head.
+  const people = (CFG.people || []).slice(0, 2).map((p, i) => {
+    const el = document.querySelectorAll(".person")[i];
+    const bodyName = p.body in BODIES ? p.body : (i === 0 ? "girl-1" : "boy-1");
+    const body = BODIES[bodyName];
+    $(".body", el).src = asset(`bodies/${bodyName}.webp`);
+    const headImg = $(".head", el);
+    headImg.alt = p.alt || "";
+    headImg.addEventListener("load", layout);      // the head's size is only known once it has loaded
+    headImg.src = asset(String(p.head || "").replace(/^assets\//, ""));
+    return {
+      el, body, headImg,
+      faceWidth: p.faceWidth || 0.6,
+      chinX: p.chinX ?? 0.5,
+      headScale: p.headScale || 1,
+      sway: SWAY[i],
+    };
+  });
 
   // Build ornaments and sparkles once; their positions are set in layout().
   const ornamentEls = ORNAMENTS.map((o, i) => {
@@ -84,21 +121,26 @@
     return s;
   });
 
-  function setupPerson(el, body, head, cfg, anim) {
-    const bodyW = cfg.bodyH * body.w / body.h;
-    const headH = cfg.headW * head.h / head.w;
-    const neckX = body.neckX * bodyW;
-    // The sticker is cut at the jawline, so the chin goes down to the collar: the head overlaps the
-    // whole cartoon neck stub (neckH) plus the sticker's white outline (~0.6% of the body height).
-    const overlap = (body.neckY + body.neckH + 0.006) * cfg.bodyH;
-    const neckTop = headH - overlap;              // distance from wrapper top to the body's top edge
-    const wrapH = cfg.bodyH + neckTop;
-    px(el, { left: cfg.left, top: cfg.bottom - wrapH, width: bodyW, height: wrapH });
-    const headEl = $(".head", el);
-    px(headEl, { left: neckX - cfg.headW / 2, top: 0, width: cfg.headW, height: headH });
-    headEl.style.setProperty("--dur", anim.dur);
-    headEl.style.setProperty("--delay", anim.delay);
-    headEl.style.setProperty("--amp", anim.amp);
+  function setupPerson(person, left, bottom, fullHeight) {
+    const { el, body, headImg } = person;
+    const bodyH = fullHeight * body.heightScale;
+    const bodyW = bodyH * body.w / body.h;
+    // Head size comes from the face, so stickers with ears, hats or long hair still match the body.
+    const faceW = FACE_TO_BODY * bodyW * person.headScale;
+    const headW = faceW / person.faceWidth;
+    const ratio = headImg.naturalWidth ? headImg.naturalHeight / headImg.naturalWidth : 1.6;
+    const headH = headW * ratio;
+    // The sticker is cut at the jaw, so the chin rests on the collar: the head overlaps the bare
+    // cartoon neck (neckY + neckH) plus the sticker's white outline (~0.6% of the body height).
+    const overlap = (body.neckY + body.neckH + 0.006) * bodyH;
+    const neckTop = headH - overlap;              // distance from the wrapper top to the body's top edge
+    const wrapH = bodyH + neckTop;
+    px(el, { left, top: bottom - wrapH, width: bodyW, height: wrapH });
+    px(headImg, { left: body.neckX * bodyW - person.chinX * headW, top: 0, width: headW, height: headH });
+    headImg.style.setProperty("--dur", person.sway.dur);
+    headImg.style.setProperty("--delay", person.sway.delay);
+    headImg.style.setProperty("--amp", person.sway.amp);
+    return bodyW;
   }
 
   function layout() {
@@ -146,8 +188,11 @@
     const gw = tw * t.giftsW, gh = gw * IMG.gifts.h / IMG.gifts.w;
     px($(".gifts", treeWrap), { left: tw / 2 - gw / 2, top: t.h - gh + t.h * 0.015, width: gw, height: gh });
 
-    setupPerson($("#girl"), IMG.body_girl, IMG.head_girl, L.girl, { dur: "2.6s", delay: "0s", amp: "6deg" });
-    setupPerson($("#boy"), IMG.body_boy, IMG.head_boy, L.boy, { dur: "3.1s", delay: "-1.2s", amp: "5deg" });
+    // Characters side by side, the second one slightly overlapping the first.
+    let x = L.people.left;
+    for (const person of people) {
+      x += setupPerson(person, x, L.people.bottom, L.people.height) - L.people.gap;
+    }
 
     snow.resize(vw, vh);
   }

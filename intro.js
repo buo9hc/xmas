@@ -15,6 +15,9 @@
   const gifts = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => load(`gift_${i}.webp`));
   const baubles = [1, 2, 4, 8].map((i) => load(`ornament_${i}.webp`));
 
+  const tagText = (window.CARD_CONFIG || {}).introTag;
+  if (tagText) intro.querySelector(".tag").textContent = tagText;
+
   let opened = false;
 
   function open() {
