@@ -7,8 +7,8 @@
     tree: { w: 1095, h: 1348 },
     star: { w: 395, h: 400 },
     gifts: { w: 1100, h: 439 },
-    head_girl: { w: 396, h: 700 },
-    head_boy: { w: 469, h: 696 },
+    head_girl: { w: 413, h: 700 },
+    head_boy: { w: 469, h: 644 },
     body_girl: { w: 550, h: 1100, neckX: 0.5145, neckY: 0.0036 },
     body_boy: { w: 544, h: 1100, neckX: 0.4945, neckY: 0.0036 },
     ornament: [null, { w: 209, h: 300 }, { w: 213, h: 300 }, { w: 213, h: 300 }, { w: 212, h: 300 },
@@ -35,15 +35,16 @@
       W: 1600, H: 900,
       title: { cx: 1190, top: 34, w: 720, size: 84 },
       tree: { cx: 640, bottom: 865, h: 740, ornamentW: 0.077, giftsW: 0.70 },
-      girl: { left: 915, bottom: 880, bodyH: 320, headW: 149, overlap: 24 },
-      boy: { left: 915 + 160 - 24, bottom: 880, bodyH: 360, headW: 129, overlap: 18 },
+      girl: { left: 915, bottom: 880, bodyH: 320, headW: 149, overlap: 8 },
+      boy: { left: 915 + 160 - 24, bottom: 880, bodyH: 360, headW: 129, overlap: 8 },
     },
+    // Portrait: characters stand beside the tree on the right and may overlap it.
     portrait: {
-      W: 900, H: 1900,
-      title: { cx: 450, top: 150, w: 860, size: 92 },
-      tree: { cx: 450, bottom: 1180, h: 760, ornamentW: 0.077, giftsW: 0.70 },
-      girl: { left: 293, bottom: 1760, bodyH: 320, headW: 149, overlap: 24 },
-      boy: { left: 293 + 160 - 24, bottom: 1760, bodyH: 360, headW: 129, overlap: 18 },
+      W: 900, H: 1700,
+      title: { cx: 450, top: 120, w: 860, size: 92 },
+      tree: { cx: 420, bottom: 1560, h: 1000, ornamentW: 0.077, giftsW: 0.70 },
+      girl: { left: 492, bottom: 1620, bodyH: 400, headW: 186, overlap: 10 },
+      boy: { left: 662, bottom: 1620, bodyH: 450, headW: 161, overlap: 10 },
     },
   };
 
@@ -62,9 +63,9 @@
     img.src = `assets/ornament_${o.id}.webp`;
     img.alt = "";
     img.className = "ornament";
-    img.style.setProperty("--dur", (2.2 + (i % 4) * 0.45).toFixed(2) + "s");
-    img.style.setProperty("--delay", (-i * 0.7).toFixed(2) + "s");
-    img.style.setProperty("--amp", (5 + (i % 3) * 2) + "deg");
+    img.style.setProperty("--dur", (1.0 + (i % 4) * 0.18).toFixed(2) + "s");
+    img.style.setProperty("--delay", (-i * 0.37).toFixed(2) + "s");
+    img.style.setProperty("--amp", (12 + (i % 3) * 4) + "deg");
     ornamentLayer.appendChild(img);
     return img;
   });
